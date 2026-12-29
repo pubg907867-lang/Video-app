@@ -122,7 +122,8 @@ class ClipPulseViewModel(
     val defaultHandle: String = initialEmail.substringBefore("@")
         .lowercase()
         .replace(Regex("[^a-z0-9_.]"), "_")
-        .ifBlank { "creator_${currentUserId.take(5)}" }
+        .trim('_')
+        .let { if (it.length >= 2) it else "creator_${currentUserId.take(5)}" }
     val userAvatarUrl: String? = initialAvatarUrl
 
     init {

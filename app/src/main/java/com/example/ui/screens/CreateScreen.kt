@@ -388,8 +388,8 @@ fun CreateScreen(
                         trimmedUrl.isEmpty() -> {
                             validationError = "Please pick a video from your device or paste an HTTPS MP4 link."
                         }
-                        !isLocalOnly && !trimmedUrl.startsWith("https://") && !trimmedUrl.startsWith("http://") -> {
-                            validationError = "Video URL must start with https:// or http://"
+                        !isLocalOnly && !trimmedUrl.startsWith("https://") -> {
+                            validationError = "Video URL must start with https:// for secure playback."
                         }
                         trimmedCaption.isEmpty() -> {
                             validationError = "Add a short caption before posting."

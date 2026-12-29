@@ -182,6 +182,27 @@ fun VideoPost.toFeedClip(): FeedClip = FeedClip(
 object StarterClips {
     val items: List<FeedClip> = listOf(
         FeedClip(
+            id = "clip_wok_flames",
+            creatorId = "creator_chef_rafi",
+            creatorName = "Chef Rafi",
+            creatorHandle = "chef_rafi",
+            caption = "Quick animated trailer with full audio — test Mute / Unmute right here!",
+            hashtags = listOf("#cinema", "#trailer", "#audio", "#viral"),
+            soundName = "Trailer Score - Original Audio",
+            videoUrl = "https://media.w3.org/2010/05/sintel/trailer.mp4",
+            thumbnailKey = "cooking",
+            category = VideoCategory.Food,
+            durationSec = 52,
+            baseLikes = 41300,
+            baseComments = 910,
+            baseShares = 5620,
+            baseSaves = 11400,
+            presetComments = listOf(
+                PresetComment("pc6", "Farah Clips", "farah_eats", "Sound quality bohat zabardast hai!", "35m", 98),
+                PresetComment("pc7", "Usman Edits", "usman_kitchen", "Love the pacing on this one", "3h", 64)
+            )
+        ),
+        FeedClip(
             id = "clip_neon_drop",
             creatorId = "creator_maya_beats",
             creatorName = "Maya Beats",
@@ -222,27 +243,6 @@ object StarterClips {
             presetComments = listOf(
                 PresetComment("pc4", "Areeba N.", "areeba_frames", "Nature macro shots are always relaxing", "1h", 132),
                 PresetComment("pc5", "Hamza Tariq", "hamza_rider", "Crisp colors!", "5h", 57)
-            )
-        ),
-        FeedClip(
-            id = "clip_wok_flames",
-            creatorId = "creator_chef_rafi",
-            creatorName = "Chef Rafi",
-            creatorHandle = "chef_rafi",
-            caption = "Quick animated trailer with full audio — test Mute / Unmute right here!",
-            hashtags = listOf("#cinema", "#trailer", "#audio", "#viral"),
-            soundName = "Trailer Score - Original Audio",
-            videoUrl = "https://media.w3.org/2010/05/sintel/trailer.mp4",
-            thumbnailKey = "cooking",
-            category = VideoCategory.Food,
-            durationSec = 52,
-            baseLikes = 41300,
-            baseComments = 910,
-            baseShares = 5620,
-            baseSaves = 11400,
-            presetComments = listOf(
-                PresetComment("pc6", "Farah Clips", "farah_eats", "Sound quality bohat zabardast hai!", "35m", 98),
-                PresetComment("pc7", "Usman Edits", "usman_kitchen", "Love the pacing on this one", "3h", 64)
             )
         ),
         FeedClip(

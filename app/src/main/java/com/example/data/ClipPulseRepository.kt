@@ -140,7 +140,7 @@ class ClipPulseRepository(
             val snap = ref.get().await()
             if (!snap.exists()) {
                 val safeName = displayName.trim().ifBlank { "Creator" }.take(60)
-                val safeHandle = sanitizeHandle(handle).ifBlank { "creator_${uid.take(6)}" }.take(40)
+                val safeHandle = sanitizeHandle(handle, fallback = "creator_${uid.take(6)}").take(40)
                 val payload = mutableMapOf<String, Any>(
                     "userId" to uid,
                     "displayName" to safeName,
@@ -211,7 +211,7 @@ class ClipPulseRepository(
             val cleanSound = soundName.trim().ifBlank { "Original Sound - $creatorName" }.take(100)
             val cleanTags = hashtags.trim().take(160)
             val cleanName = creatorName.trim().ifBlank { "Creator" }.take(60)
-            val cleanHandle = sanitizeHandle(creatorHandle).ifBlank { "creator" }.take(40)
+            val cleanHandle = sanitizeHandle(creatorHandle, fallback = "creator_${uid.take(6)}").take(40)
             require(cleanCaption.isNotEmpty()) { "Caption is required." }
             require(cleanUrl.isNotEmpty()) { "Select a video or enter a valid MP4 link." }
             val safeId = "vid_${UUID.randomUUID().toString().replace("-", "").take(16)}"
@@ -390,7 +390,7 @@ class ClipPulseRepository(
                     "userId" to uid,
                     "videoId" to safeVideoId,
                     "authorName" to authorName.trim().ifBlank { "Creator" }.take(60),
-                    "authorHandle" to sanitizeHandle(authorHandle).ifBlank { "creator" }.take(40),
+                    "authorHandle" to sanitizeHandle(authorHandle, fallback = "creator_${uid.take(6)}").take(40),
                     "text" to cleanText,
                     "createdAt" to FieldValue.serverTimestamp()
                 )
@@ -470,6 +470,11 @@ class ClipPulseRepository(
     private fun sanitizeId(raw: String): String =
         raw.replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(120).ifBlank { "item_0" }
 
-    private fun sanitizeHandle(raw: String): String =
-        raw.lowercase().replace("@", "").replace(Regex("[^a-z0-9_.]"), "_").trim('_').ifBlank { "creator" }
+    private fun sanitizeHandle(raw: String, fallback: String = "creator"): String {
+        val cleaned = raw.lowercase()
+            .replace("@", "")
+            .replace(Regex("[^a-z0-9_.]"), "_")
+            .trim('_')
+        return if (cleaned.length >= 2) cleaned else fallback
+    }
 }

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.SwipeVertical
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -380,7 +380,7 @@ fun AuthScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     FeaturePill(Icons.Rounded.SwipeVertical, stringResource(R.string.auth_pill_swipe), CyanWave, Modifier.weight(1f))
-                    FeaturePill(Icons.Rounded.VolumeUp, stringResource(R.string.auth_pill_controls), CoralPulse, Modifier.weight(1f))
+                    FeaturePill(Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.auth_pill_controls), CoralPulse, Modifier.weight(1f))
                     FeaturePill(Icons.Rounded.Favorite, stringResource(R.string.auth_pill_sync), SoftWhite, Modifier.weight(1f))
                 }
             }

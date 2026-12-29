@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -57,6 +59,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -73,6 +76,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +85,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,9 +108,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -165,27 +173,73 @@ fun HomeFeedScreen(
             val idx = clips.indexOfFirst { it.id == targetClipId }
             if (idx >= 0) {
                 pagerState.scrollToPage(idx)
+                onConsumeTargetClip()
+            } else {
+                // Allow a brief window for Firestore snapshot updates before clearing missing clip targets
+                delay(2500L)
+                val retryIdx = clips.indexOfFirst { it.id == targetClipId }
+                if (retryIdx >= 0) {
+                    pagerState.scrollToPage(retryIdx)
+                }
+                onConsumeTargetClip()
             }
-            onConsumeTargetClip()
+        }
+    }
+
+    LaunchedEffect(clips.size) {
+        if (clips.isNotEmpty() && pagerState.currentPage >= clips.size) {
+            pagerState.scrollToPage(0)
         }
     }
 
     var isBuffering by remember { mutableStateOf(true) }
     var playbackError by remember { mutableStateOf<String?>(null) }
     var hasRenderedFirstFrame by remember { mutableStateOf(false) }
+    var hasAudioTrack by remember { mutableStateOf(true) }
     var currentPosMs by remember { mutableLongStateOf(0L) }
     var durationMs by remember { mutableLongStateOf(15_000L) }
     var retryCounter by remember { mutableStateOf(0) }
-    var isLifecycleResumed by remember { mutableStateOf(true) }
+    var isLifecycleResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+
+    val audioManager = remember(context) {
+        context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }
+
+    val handleToggleMute: () -> Unit = {
+        if (isMuted) {
+            try {
+                val vol = audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: -1
+                if (vol == 0) {
+                    audioManager?.adjustStreamVolume(
+                        AudioManager.STREAM_MUSIC,
+                        AudioManager.ADJUST_RAISE,
+                        AudioManager.FLAG_SHOW_UI
+                    )
+                }
+            } catch (_: Exception) {
+                // Ignore if device restricts volume changes.
+            }
+        }
+        onToggleMute()
+    }
 
     val exoPlayer = remember(context) {
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+            .build()
         ExoPlayer.Builder(context)
+            .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             .setHandleAudioBecomingNoisy(true)
             .build()
             .apply {
                 repeatMode = Player.REPEAT_MODE_ONE
             }
     }
+
+    val currentIsMuted by rememberUpdatedState(isMuted)
 
     DisposableEffect(exoPlayer) {
         val listener = object : Player.Listener {
@@ -194,6 +248,13 @@ fun HomeFeedScreen(
                 if (playbackState == Player.STATE_READY) {
                     playbackError = null
                     durationMs = exoPlayer.duration.takeIf { it > 0 } ?: 15_000L
+                    exoPlayer.volume = if (currentIsMuted) 0f else 1f
+                }
+            }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                hasAudioTrack = tracks.groups.any { group ->
+                    group.type == C.TRACK_TYPE_AUDIO && group.length > 0
                 }
             }
 
@@ -236,6 +297,7 @@ fun HomeFeedScreen(
     LaunchedEffect(activeClip?.id, activeClip?.videoUrl, retryCounter) {
         if (activeClip != null) {
             hasRenderedFirstFrame = false
+            hasAudioTrack = true
             playbackError = null
             isBuffering = true
             currentPosMs = 0L
@@ -311,6 +373,7 @@ fun HomeFeedScreen(
                     playbackError = if (isCurrentSettled) playbackError else null,
                     isPaused = isPaused,
                     isMuted = isMuted,
+                    hasAudioTrack = if (isCurrentSettled) hasAudioTrack else true,
                     isLiked = clip.id in likedIds,
                     isSaved = clip.id in savedIds,
                     isFollowing = clip.creatorId in followedIds,
@@ -319,10 +382,12 @@ fun HomeFeedScreen(
                     durationMs = if (isCurrentSettled) durationMs else (clip.durationSec * 1000L),
                     onTapTogglePause = onTogglePause,
                     onDoubleTapLike = { onDoubleTapLike(clip) },
-                    onToggleMute = onToggleMute,
+                    onToggleMute = handleToggleMute,
                     onSeekTo = { pos ->
-                        exoPlayer.seekTo(pos)
-                        currentPosMs = pos
+                        if (exoPlayer.playbackState != Player.STATE_IDLE) {
+                            exoPlayer.seekTo(pos)
+                            currentPosMs = pos
+                        }
                     },
                     onRetry = { retryCounter++ },
                     onLike = { onLike(clip) },
@@ -330,14 +395,18 @@ fun HomeFeedScreen(
                     onFollow = { onFollow(clip) },
                     onOpenComments = { onOpenComments(clip) },
                     onShare = {
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(
-                                Intent.EXTRA_TEXT,
-                                "Check out @${clip.creatorHandle} on ClipPulse: ${clip.caption}\n${clip.videoUrl}"
-                            )
+                        try {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Check out @${clip.creatorHandle} on ClipPulse: ${clip.caption}\n${clip.videoUrl}"
+                                )
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Clip"))
+                        } catch (_: Exception) {
+                            // No compatible share handler available on this device.
                         }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share Clip"))
                     },
                     onTagClick = onTagClick
                 )
@@ -349,7 +418,7 @@ fun HomeFeedScreen(
             feedFilter = feedFilter,
             isMuted = isMuted,
             onSelectFilter = onSelectFilter,
-            onToggleMute = onToggleMute,
+            onToggleMute = handleToggleMute,
             onOpenSearch = onOpenSearch,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -450,12 +519,15 @@ private fun FeedTabItem(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick
             )
+            .padding(horizontal = 4.dp)
             .testTag(testTag)
     ) {
         Text(
@@ -486,6 +558,7 @@ private fun VideoFeedPage(
     playbackError: String?,
     isPaused: Boolean,
     isMuted: Boolean,
+    hasAudioTrack: Boolean,
     isLiked: Boolean,
     isSaved: Boolean,
     isFollowing: Boolean,
@@ -718,6 +791,7 @@ private fun VideoFeedPage(
             PlaybackControlBar(
                 isPaused = isPaused,
                 isMuted = isMuted,
+                hasAudioTrack = hasAudioTrack || !hasRenderedFirstFrame || playbackError != null,
                 currentPosMs = currentPosMs,
                 durationMs = durationMs,
                 onTogglePause = onTapTogglePause,
@@ -1008,6 +1082,7 @@ private fun RailActionButton(
 private fun PlaybackControlBar(
     isPaused: Boolean,
     isMuted: Boolean,
+    hasAudioTrack: Boolean,
     currentPosMs: Long,
     durationMs: Long,
     onTogglePause: () -> Unit,
@@ -1072,16 +1147,36 @@ private fun PlaybackControlBar(
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            IconButton(
-                onClick = onToggleMute,
-                modifier = Modifier.testTag("bottom_mute_button")
-            ) {
-                Icon(
-                    imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                    contentDescription = stringResource(if (isMuted) R.string.cd_unmute else R.string.cd_mute),
-                    tint = if (isMuted) CoralPulse else PureWhite,
-                    modifier = Modifier.size(22.dp)
-                )
+            if (!hasAudioTrack) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MusicOff,
+                        contentDescription = stringResource(R.string.badge_no_audio),
+                        tint = MutedSlate,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.badge_no_audio),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MutedSlate
+                    )
+                }
+            } else {
+                IconButton(
+                    onClick = onToggleMute,
+                    modifier = Modifier.testTag("bottom_mute_button")
+                ) {
+                    Icon(
+                        imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = stringResource(if (isMuted) R.string.cd_unmute else R.string.cd_mute),
+                        tint = if (isMuted) CoralPulse else PureWhite,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
     }

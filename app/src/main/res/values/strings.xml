@@ -34,6 +34,7 @@
     <string name="cd_follow">Follow creator</string>
     <string name="cd_following">Following creator</string>
     <string name="badge_device_clip">On device</string>
+    <string name="badge_no_audio">No audio</string>
     <string name="action_retry">Retry</string>
     <string name="following_empty_title">Your Following feed is quiet</string>
     <string name="following_empty_subtitle">Tap the + button on creators in For You to see their clips here.</string>
