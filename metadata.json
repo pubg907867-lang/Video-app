@@ -1,0 +1,8 @@
+{
+  "name": "Remix ClipPulse",
+  "description": "Vertical short video feed with swipe navigation, play/pause/mute controls, likes, comments, and creator profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

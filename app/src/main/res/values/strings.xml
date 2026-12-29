@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">ClipPulse</string>
+
+    <!-- Auth -->
+    <string name="cd_auth_background">ClipPulse neon city background</string>
+    <string name="auth_headline">Feel the beat.\nSwipe the moment.</string>
+    <string name="auth_subtitle">Vertical short videos with instant playback, crisp sound controls, and live creator sync.</string>
+    <string name="auth_pill_swipe">Swipe Feed</string>
+    <string name="auth_pill_controls">Play &amp; Mute</string>
+    <string name="auth_pill_sync">Cloud Sync</string>
+    <string name="auth_sign_in_google">Continue with Google</string>
+    <string name="auth_connecting">Connecting...</string>
+    <string name="auth_footer_note">Sign in with Google to save your likes, comments, follows, and reels.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_inbox">Inbox</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Feed -->
+    <string name="tab_following">Following</string>
+    <string name="tab_for_you">For You</string>
+    <string name="cd_search">Search clips</string>
+    <string name="cd_play">Play video</string>
+    <string name="cd_pause">Pause video</string>
+    <string name="cd_mute">Mute audio</string>
+    <string name="cd_unmute">Unmute audio</string>
+    <string name="cd_like">Like video</string>
+    <string name="cd_comments">Open comments</string>
+    <string name="cd_save">Save video</string>
+    <string name="cd_share">Share video</string>
+    <string name="cd_follow">Follow creator</string>
+    <string name="cd_following">Following creator</string>
+    <string name="badge_device_clip">On device</string>
+    <string name="action_retry">Retry</string>
+    <string name="following_empty_title">Your Following feed is quiet</string>
+    <string name="following_empty_subtitle">Tap the + button on creators in For You to see their clips here.</string>
+
+    <!-- Comments -->
+    <string name="comments_header">%1$d Comments</string>
+    <string name="comments_you_badge">You</string>
+    <string name="comments_empty">Be the first to drop a comment.</string>
+    <string name="comments_placeholder">Add a comment...</string>
+    <string name="cd_send_comment">Send comment</string>
+    <string name="cd_delete_comment">Delete comment</string>
+
+    <!-- Discover -->
+    <string name="discover_title">Discover</string>
+    <string name="discover_search_placeholder">Search creators, hashtags, sounds</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="category_all">All</string>
+    <string name="discover_empty">No matching clips found</string>
+
+    <!-- Create -->
+    <string name="create_title">Create Reel</string>
+    <string name="create_subtitle">Pick a short video from your device or link a direct MP4 stream.</string>
+    <string name="create_pick_video">Pick Video from Device</string>
+    <string name="create_video_selected">Video Selected from Device</string>
+    <string name="create_local_note">Selected device clips play locally on this device; metadata syncs to your profile.</string>
+    <string name="create_or_paste_url">Or paste an HTTPS MP4 video URL</string>
+    <string name="create_cover_label">Cover style</string>
+    <string name="create_caption_label">Caption</string>
+    <string name="create_caption_placeholder">Write a catchy caption in English, Hindi, or Urdu...</string>
+    <string name="create_hashtags_label">Hashtags</string>
+    <string name="create_sound_label">Sound title</string>
+    <string name="create_publishing">Publishing...</string>
+    <string name="create_publish_button">Post Reel</string>
+
+    <!-- Inbox -->
+    <string name="inbox_title">Activity</string>
+    <string name="cd_clear_inbox">Clear activity</string>
+    <string name="inbox_empty_title">No activity yet</string>
+    <string name="inbox_empty_subtitle">Your likes, comments, saves, follows, and posted reels appear here.</string>
+
+    <!-- Profile -->
+    <string name="cd_sign_out">Sign out</string>
+    <string name="profile_stat_following">Following</string>
+    <string name="profile_stat_liked">Liked</string>
+    <string name="profile_stat_saved">Saved</string>
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_tab_clips">My Clips</string>
+    <string name="profile_tab_liked">Liked</string>
+    <string name="profile_tab_saved">Saved</string>
+    <string name="profile_empty_clips">Post your first reel using the + button.</string>
+    <string name="profile_empty_liked">Double-tap any video to save it here.</string>
+    <string name="profile_empty_saved">Bookmark clips to watch them again anytime.</string>
+    <string name="cd_delete_video">Delete video</string>
+    <string name="profile_name_label">Display name</string>
+    <string name="profile_handle_label">Handle</string>
+    <string name="profile_bio_label">Bio</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+</resources>

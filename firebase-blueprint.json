@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator profile metadata owned strictly by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Creator display name." },
+        "handle": { "type": "string", "description": "Creator handle without leading @." },
+        "bio": { "type": "string", "description": "Short creator biography." },
+        "avatarUrl": { "type": "string", "description": "Optional remote avatar URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "handle", "bio", "createdAt", "updatedAt"]
+    },
+    "VideoPost": {
+      "title": "VideoPost",
+      "description": "A short vertical video published or saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "creatorName": { "type": "string", "description": "Display name of creator." },
+        "creatorHandle": { "type": "string", "description": "Handle of creator without leading @." },
+        "caption": { "type": "string", "description": "Video caption text." },
+        "hashtags": { "type": "string", "description": "Space-separated hashtags." },
+        "soundName": { "type": "string", "description": "Audio track label." },
+        "videoUrl": { "type": "string", "description": "HTTPS stream URL or local content URI." },
+        "thumbnailKey": { "type": "string", "description": "Poster key matching bundled art or remote image." },
+        "category": { "type": "string", "enum": ["Music", "Travel", "Food", "Tech", "Comedy", "Lifestyle"] },
+        "localOnly": { "type": "boolean", "description": "True when referencing a local Photo Picker video URI." },
+        "durationSec": { "type": "integer", "description": "Approximate clip duration in seconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "creatorName", "creatorHandle", "caption", "hashtags", "soundName", "videoUrl", "thumbnailKey", "category", "localOnly", "durationSec", "createdAt", "updatedAt"]
+    },
+    "VideoBookmark": {
+      "title": "VideoBookmark",
+      "description": "Liked or saved video reference stored per user.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "description": "ID of the referenced video." },
+        "caption": { "type": "string", "description": "Snapshot of the video caption." },
+        "creatorHandle": { "type": "string", "description": "Creator handle snapshot." },
+        "videoUrl": { "type": "string", "description": "Video stream URL or URI snapshot." },
+        "thumbnailKey": { "type": "string", "description": "Poster art key." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["videoId", "caption", "creatorHandle", "videoUrl", "thumbnailKey", "createdAt"]
+    },
+    "FollowedCreator": {
+      "title": "FollowedCreator",
+      "description": "Creator account followed by the user.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "description": "Stable identifier of the followed creator." },
+        "creatorHandle": { "type": "string", "description": "Handle without leading @." },
+        "creatorName": { "type": "string", "description": "Creator display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["creatorId", "creatorHandle", "creatorName", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment authored by the user on a short video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the author." },
+        "videoId": { "type": "string", "description": "ID of the commented video." },
+        "authorName": { "type": "string", "description": "Display name of commenter." },
+        "authorHandle": { "type": "string", "description": "Handle of commenter without @." },
+        "text": { "type": "string", "description": "Comment body text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "videoId", "authorName", "authorHandle", "text", "createdAt"]
+    },
+    "ActivityNotification": {
+      "title": "ActivityNotification",
+      "description": "Inbox activity record for user interactions.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["LIKE", "COMMENT", "FOLLOW", "POST", "SAVE"] },
+        "title": { "type": "string", "description": "Short activity headline." },
+        "detail": { "type": "string", "description": "Short activity summary." },
+        "targetVideoId": { "type": "string", "description": "Optional video reference ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["kind", "title", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner profile document."
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoPost" },
+      "description": "User's published short videos."
+    },
+    "/users/{userId}/likedVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoBookmark" },
+      "description": "Videos liked by the user."
+    },
+    "/users/{userId}/savedVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoBookmark" },
+      "description": "Videos bookmarked by the user."
+    },
+    "/users/{userId}/following/{creatorId}": {
+      "schema": { "$ref": "#/entities/FollowedCreator" },
+      "description": "Creators followed by the user."
+    },
+    "/users/{userId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Comments posted by the user."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/ActivityNotification" },
+      "description": "Activity inbox entries for the user."
+    }
+  }
+}
